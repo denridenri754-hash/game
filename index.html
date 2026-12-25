@@ -33,9 +33,9 @@ body.phone #t{display:block}
 <circle r="92" fill="#0e0b08" stroke="#2c241a" stroke-width="9"/><circle r="52" fill="#060504" stroke="#3a2f20" stroke-width="4"/><circle cx="0" cy="-70" r="8" fill="#5a4a34" stroke="none"/></g>
 <path d="M-440 -250A506 506 0 0 1 440 -250" stroke="#b08a55" stroke-width="5" opacity=".38"/></g></svg><i style="left:14%;top:55%"></i><i style="left:34%;top:30%"></i><i style="left:52%;top:62%"></i><i style="left:70%;top:40%"></i><i style="left:46%;top:75%"></i><i style="left:80%;top:68%"></i></div>
 <img id="og" alt="" hidden><div id="s"><h1>Ночная пахота</h1>
-<p>W — вперёд, S — тормоз и назад, A/D — руль<br>E — двигатель, Shift — режим оборотов, Space — ручник, R — дворник, L — дальний свет, C — свет в кабине, H — фары, B — яркость</p>
+<p>W — вперёд, S — тормоз и назад, A/D — руль<br>E — двигатель, Shift — режим оборотов, Space — ручник, R — дворник, L — дальний свет, C — свет в кабине, H — фары, O — выбрать песни, P — пауза, N — следующая, − и = — громкость, B — яркость</p>
 <p>На чём будем играть?</p><div><button id="pc">💻 Компьютер</button> <button id="ph">📱 Телефон</button></div><button id="go" hidden></button></div>
-<div id="t"><div id="steer"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div id="drive"><button data-k="KeyS">Тормоз</button><button data-k="KeyW">Газ</button></div><div id="bar"><button data-k="KeyE">Двигатель</button><button data-k="KeyH">Фары</button><button data-k="KeyL">Дальний</button><button data-k="Space">Ручник</button><button id="more">Ещё</button><button id="fs">⛶</button></div><div id="menu" hidden><button data-k="ShiftLeft">Обороты</button><button data-k="KeyR">Дворник</button><button data-k="KeyC">Свет</button><button data-k="KeyB">Яркость</button><button onclick="dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ'}))">Качество</button></div></div>
+<div id="t"><div id="steer"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div id="drive"><button data-k="KeyS">Тормоз</button><button data-k="KeyW">Газ</button></div><div id="bar"><button data-k="KeyE">Двигатель</button><button data-k="KeyH">Фары</button><button data-k="KeyL">Дальний</button><button data-k="Space">Ручник</button><button id="more">Ещё</button><button id="fs">⛶</button></div><div id="menu" hidden><button onclick="tape.open()">Песни</button><button onclick="tape.toggle()">⏯</button><button onclick="tape.next()">⏭</button><button data-k="ShiftLeft">Обороты</button><button data-k="KeyR">Дворник</button><button data-k="KeyC">Свет</button><button data-k="KeyB">Яркость</button><button onclick="dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ'}))">Качество</button></div></div>
 <div id="nofs" hidden style="position:fixed;z-index:6;left:10%;right:10%;top:35%;padding:12px;background:#000d;text-align:center;pointer-events:none">Здесь браузер не разрешает полный экран. Откройте игру в отдельной вкладке. На iPhone: «Поделиться» → «На экран „Домой“».</div>
 <div id="rot">Поверните телефон горизонтально</div>
 <pre id="err" style="position:fixed;z-index:9;left:0;top:0;margin:0;padding:8px;max-width:100%;white-space:pre-wrap;color:#ff9a7a;background:#000c;display:none"></pre>
@@ -513,4 +513,30 @@ $('pc').onclick=()=>start(false);$('ph').onclick=()=>start(true);
 $('fs').onclick=full;
 $('more').onclick=()=>$('menu').hidden=!$('menu').hidden;
 addEventListener('contextmenu',e=>e.preventDefault());
+</script><input id="songs" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
+<script>
+// ===== кассетный магнитофон =====
+const tape=(()=>{const deck=new T.Group();deck.position.set(.55,1.66,.17);deck.rotation.set(-.25,-.3,0);tr.add(deck);
+const body=mat(0x1a1916,.6,.4),knob=mat(0x55554f,.4,.8);
+box(.27,.1,.07,body,0,0,0,deck);box(.13,.035,.006,mat(0x050505,.3,.1),0,-.018,.037,deck);
+for(const x of[-.108,.108])cyl(.017,.025,knob,x,-.012,.045,deck).rotation.x=Math.PI/2;
+for(let i=0;i<4;i++)box(.022,.012,.012,knob,-.039+i*.026,-.044,.038,deck);
+const cv=document.createElement('canvas');cv.width=512;cv.height=80;const g=cv.getContext('2d'),tx=new T.CanvasTexture(cv);
+const screen=add(new T.PlaneGeometry(.17,.027),new T.MeshBasicMaterial({map:tx,color:0x777777}),0,.023,.0365,deck);
+function show(t){g.fillStyle='#060401';g.fillRect(0,0,512,80);g.fillStyle='#b8721f';g.font='38px monospace';g.fillText(t.slice(0,22),8,54);tx.needsUpdate=true}
+show('НЕТ КАССЕТЫ');
+const a=new Audio(),inp=document.getElementById('songs');let list=[],i=0;a.volume=.8;
+function play(n){if(!list.length)return;i=(n+list.length)%list.length;if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(list[i]);
+const name=(i+1)+'. '+list[i].name.replace(/\.[^.]+$/,'');show(name);a.play().catch(()=>show('НАЖМИТЕ PLAY'))}
+inp.onchange=()=>{if(inp.files.length){list=[...inp.files];play(0)}};
+a.onended=()=>play(i+1);a.onerror=()=>show('ФОРМАТ НЕ ЧИТАЕТСЯ');
+const api={open:()=>inp.click(),next:()=>play(i+1),toggle:()=>{if(!list.length)return inp.click();if(a.paused){a.play();show((i+1)+'. '+list[i].name)}else{a.pause();show('ПАУЗА')}}};
+addEventListener('keydown',e=>{if(e.repeat||document.getElementById('s'))return;if(e.code==='KeyO')api.open();if(e.code==='KeyP')api.toggle();if(e.code==='KeyN')api.next();
+if(e.code==='Minus')a.volume=Math.max(0,a.volume-.1);if(e.code==='Equal')a.volume=Math.min(1,a.volume+.1)});
+// клик или касание по самому магнитофону
+const ray=new T.Raycaster();let down=null;
+ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ren.domElement.addEventListener('click',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(ray.intersectObject(deck,true).length)api.toggle()});
+return api})();
 </script></body></html>
